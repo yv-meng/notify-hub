@@ -1,0 +1,22 @@
+[Unit]
+Description=Notify Hub
+After=network.target
+
+[Service]
+Type=simple
+User=notify-hub
+Group=notify-hub
+ExecStart=/usr/local/notify-hub/bin/notify-hub
+Environment=DATA_DIR=/usr/local/notify-hub/data
+MemoryMax=256M
+CPUQuota=50%
+LimitNOFILE=65536
+LimitNPROC=128
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/usr/local/notify-hub/data /usr/local/notify-hub/logs /var/api -/tmp/api
+PrivateDevices=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,181 @@
+[zh-cn]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: 跨应用 webhook 事件归一化、通道路由、去重与投递审计入口，在 TOS 桌面内配置通知通道并查看事件流。"
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[zh-hk]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: 跨应用 webhook 事件归一化、通道路由、去重与投递审计入口，在 TOS 桌面内配置通知通道并查看事件流。"
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[en-us]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[fr-fr]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[de-de]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[it-it]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[es-es]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[hu-hu]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[ja-jp]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: 跨应用 webhook 事件归一化、通道路由、去重与投递审计入口，在 TOS 桌面内配置通知通道并查看事件流。"
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[ko-kr]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: 跨应用 webhook 事件归一化、通道路由、去重与投递审计入口，在 TOS 桌面内配置通知通道并查看事件流。"
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[pl-pl]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[ru-ru]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[tr-tr]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[pt-pt]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[cs-cz]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[da-dk]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[nl-nl]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[nb-no]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[sv-se]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[el-gr]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[ro-ro]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[th-th]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[vi-vn]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[id-id]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[ar-sa]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"
+
+[he-il]
+name = "Notify Hub"
+auth = "Awa"
+descript = "Notify Hub: cross-app webhook normalization, channel routing, deduplication and delivery audit. Configure notification channels and inspect the event stream inside the TOS desktop."
+release_note = ""
+important = "安装后需在配置页填写上游地址；webhook 地址为 /v2/proxy/notify-hub/api/webhook"

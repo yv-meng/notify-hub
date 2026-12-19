@@ -1,0 +1,9 @@
+Package: notify-hub
+Version: 1.0.1
+Section: utils
+Priority: optional
+Architecture: amd64
+Depends: python3 (>= 3.8), systemd
+Maintainer: Awa <wangzining074@gmail.com>
+Description: Notify Hub for TOS
+ TOS-authenticated gateway with access audit and webhook event capture for notify.

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notify Hub</title>
+<style>
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans SC", sans-serif; background: #0f172a; color: #e2e8f0; }
+  header { padding: 18px 22px; background: #111c33; border-bottom: 1px solid #1f2f4d; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { margin: 0; font-size: 18px; }
+  header .badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #17351f; color: #7ee2a8; }
+  main { padding: 22px; display: grid; gap: 18px; max-width: 1100px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .card { background: #111c33; border: 1px solid #1f2f4d; border-radius: 12px; padding: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 13px; color: #93a7c4; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .stat { font-size: 26px; font-weight: 700; }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+  input, button { font: inherit; border-radius: 8px; border: 1px solid #2a3b5c; padding: 8px 10px; }
+  input { flex: 1; background: #0b1526; color: #e2e8f0; }
+  button { background: #1d4ed8; color: #fff; border-color: #1d4ed8; cursor: pointer; }
+  button.secondary { background: transparent; border-color: #2a3b5c; color: #93a7c4; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #1f2f4d; }
+  th { color: #93a7c4; }
+  .ok { color: #7ee2a8; } .fail { color: #fca5a5; }
+  .muted { color: #64748b; }
+  .list { max-height: 320px; overflow: auto; }
+  code { background: #0b1526; padding: 2px 6px; border-radius: 6px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Notify Hub</h1>
+  <span class="badge" id="health-badge">检查中…</span>
+</header>
+<main>
+  <section class="grid">
+    <div class="card">
+      <h2>上游服务</h2>
+      <p class="muted">配置 notify 的访问地址，健康检查与事件审计依赖它。</p>
+      <div class="row">
+        <input id="upstream" placeholder="">
+        <button id="save">保存</button>
+      </div>
+      <p class="muted" style="margin-top:10px">webhook 地址</p>
+      <code>/v2/proxy/notify-hub/api/webhook</code>
+    </div>
+    <div class="card">
+      <h2>健康状态</h2>
+      <div class="stat" id="status-text">-</div>
+      <p class="muted" id="status-detail">点击探测</p>
+      <button class="secondary" id="probe">立即探测</button>
+    </div>
+    <div class="card">
+      <h2>通知通道（JSON）</h2>
+      <p class="muted">channels 通道列表与 webhook_token；保存后即时生效。</p>
+      <textarea id="channels" rows="7" style="width:100%;background:#0b1526;color:#e2e8f0;border:1px solid #2a3b5c;border-radius:8px;font-family:monospace;font-size:12px"></textarea>
+      <div class="row"><button id="save-channels">保存通道</button></div>
+    </div>
+    <div class="card">
+      <h2>事件与审计</h2>
+      <div class="stat" id="audit-count">0</div>
+      <p class="muted">访问记录与 notify webhook 事件。</p>
+      <button class="secondary" id="refresh">刷新</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>最近事件</h2>
+    <div class="list">
+      <table>
+        <thead><tr><th>时间</th><th>类型</th><th>事件</th><th>摘要</th></tr></thead>
+        <tbody id="audit-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+const APP_ID = "notify-hub";
+const PROXY = `/v2/proxy/${APP_ID}`;
+
+function getCookie(name) {
+  const prefix = encodeURIComponent(name) + "=";
+  return document.cookie.split(";").map(s => s.trim()).find(s => s.startsWith(prefix))?.slice(prefix.length) || "";
+}
+function authHeaders(extra = {}) {
+  const session = getCookie("TMSESSNAME");
+  const csrf = getCookie("X-Csrf-Token");
+  return { ...extra, "X-Csrf-Token": csrf, "Cookie": `TMSESSNAME=${session}; X-Csrf-Token=${csrf};` };
+}
+async function api(path, options = {}) {
+  const response = await fetch(`${PROXY}${path}`, { credentials: "include", ...options, headers: authHeaders(options.headers || {}) });
+  if (response.status === 401) { location.href = "/"; throw new Error("unauthorized"); }
+  return response.json();
+}
+function renderAudit(records) {
+  const body = document.getElementById("audit-body");
+  body.innerHTML = "";
+  records.slice().reverse().forEach(r => {
+    const tr = document.createElement("tr");
+    const kind = r.kind || "access";
+    const event = r.event || r.path || "";
+    tr.innerHTML = `<td class="muted">${r.ts || ""}</td><td>${kind}</td><td><code>${event}</code></td><td class="muted">${(r.summary || r.status || "").toString().slice(0, 120)}</td>`;
+    body.appendChild(tr);
+  });
+  document.getElementById("audit-count").textContent = records.length;
+}
+async function load() {
+  const [config, audit] = await Promise.all([api("/api/config"), api("/api/audit?limit=100")]);
+  document.getElementById("upstream").value = config.upstream || "";
+  document.getElementById("channels").value = JSON.stringify(
+    { channels: config.channels || [], webhook_token: config.webhook_token || "" },
+    null,
+    2
+  );
+  renderAudit(audit);
+  document.getElementById("health-badge").textContent = "运行中";
+}
+document.getElementById("save-channels").onclick = async () => {
+  try {
+    const payload = JSON.parse(document.getElementById("channels").value || "{}");
+    await api("/api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    load();
+  } catch (err) {
+    alert("JSON 无效：" + err.message);
+  }
+};
+document.getElementById("save").onclick = async () => {
+  const upstream = document.getElementById("upstream").value.trim();
+  await api("/api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ upstream }) });
+  load();
+};
+document.getElementById("refresh").onclick = load;
+document.getElementById("probe").onclick = async () => {
+  const status = await api("/api/status");
+  document.getElementById("status-text").textContent = status.ok ? "在线" : "离线";
+  document.getElementById("status-detail").textContent = `${status.ms || 0}ms ${status.error || status.status || ""}`;
+};
+load().catch(err => { document.getElementById("health-badge").textContent = "加载失败"; console.error(err); });
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/python3 /usr/local/notify-hub/bin/gateway_server.py --app notify-hub --adapter notify
