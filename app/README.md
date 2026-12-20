@@ -7,6 +7,8 @@ TOS 7 Deb 应用（iframe / .sock）：notify 的 TOS 认证网关、访问审�
 - 健康检查：`GET /api/status` 探测上游（默认 ``）
 - 事件入口：`POST /v2/proxy/notify-hub/api/webhook`（配置到 notify 的 outgoing webhook）
 - 审计：`GET /api/audit`，记录访问与 webhook 事件（JSONL，2MB 轮转）
+- 投递统计：`GET /api/stats`（webhook 数、拒绝数、严重级分布、各通道 ok/fail/skipped 汇总）
+- 通道健康：`GET /api/channels` 探测各通道（webhook/gotify/ntfy URL、SMTP TCP）；`POST /api/test` 发送测试事件并返回投递结果
 - 认证：平台 `Cookie` + `X-Csrf-Token`（缺失返回 401）
 
 ## 构建与提交

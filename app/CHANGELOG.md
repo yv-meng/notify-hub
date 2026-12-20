@@ -1,5 +1,13 @@
 # notify-hub CHANGELOG
 
+## 1.0.3 (2026-12-20)
+
+- feat: `GET /api/stats` delivery statistics from audit log (webhook counts, rejected, severity breakdown, per-channel ok/fail/skipped totals)
+- feat: `GET /api/channels` channel health probe (webhook/gotify/ntfy URL probe; SMTP TCP connect) with reachable summary and audit record
+- feat: `POST /api/test` sends a test event through routing/dedup/channels and returns forwarded results
+- feat: UI channel-health table, delivery stats line, probe-channels and test-notification buttons
+
+
 ## 1.0.2 (2026-12-19)
 
 - chore: point help/official to the dedicated repository https://github.com/yv-meng/notify-hub

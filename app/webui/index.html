@@ -66,6 +66,20 @@
   </section>
 
   <section class="card">
+    <h2>通道健康 / 投递统计</h2>
+    <div class="row">
+      <button class="secondary" id="probe-channels">探测通道</button>
+      <button class="secondary" id="test-notify">发送测试通知</button>
+      <span class="muted" id="health-meta"></span>
+    </div>
+    <table style="margin-top:10px">
+      <thead><tr><th>通道</th><th>类型</th><th>状态</th><th>耗时</th><th>备注</th></tr></thead>
+      <tbody id="channel-body"></tbody>
+    </table>
+    <p class="muted" id="stats-line">-</p>
+  </section>
+
+  <section class="card">
     <h2>最近事件</h2>
     <div class="list">
       <table>
@@ -106,6 +120,23 @@ function renderAudit(records) {
   });
   document.getElementById("audit-count").textContent = records.length;
 }
+async function loadHealth() {
+  try {
+    const [ch, st] = await Promise.all([api("/api/channels"), api("/api/stats")]);
+    const body = document.getElementById("channel-body");
+    body.innerHTML = "";
+    (ch.channels || []).forEach(c => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${c.name}</td><td>${c.type}</td><td class="${c.ok ? "ok" : "fail"}">${c.ok ? "可达" : "不可达"}</td>` +
+        `<td>${c.ms == null ? 0 : c.ms}ms</td><td class="muted">${c.error || c.status || ""}</td>`;
+      body.appendChild(tr);
+    });
+    document.getElementById("health-meta").textContent =
+      `可达 ${ch.summary.reachable}/${ch.summary.total} · 事件 ${st.webhooks} · 投递 ok ${st.totals.ok} / fail ${st.totals.fail} / skip ${st.totals.skipped}`;
+    const per = Object.entries(st.deliveries || {}).map(([k, v]) => `${k}: ok ${v.ok} fail ${v.fail} skip ${v.skipped}`).join(" | ");
+    document.getElementById("stats-line").textContent = per || "暂无投递记录";
+  } catch (err) { console.error(err); }
+}
 async function load() {
   const [config, audit] = await Promise.all([api("/api/config"), api("/api/audit?limit=100")]);
   document.getElementById("upstream").value = config.upstream || "";
@@ -116,6 +147,7 @@ async function load() {
   );
   renderAudit(audit);
   document.getElementById("health-badge").textContent = "运行中";
+  loadHealth();
 }
 document.getElementById("save-channels").onclick = async () => {
   try {
@@ -136,6 +168,13 @@ document.getElementById("probe").onclick = async () => {
   const status = await api("/api/status");
   document.getElementById("status-text").textContent = status.ok ? "在线" : "离线";
   document.getElementById("status-detail").textContent = `${status.ms || 0}ms ${status.error || status.status || ""}`;
+};
+document.getElementById("probe-channels").onclick = loadHealth;
+document.getElementById("test-notify").onclick = async () => {
+  const result = await api("/api/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) });
+  const summary = (result.forwarded || []).map(r => `${r.channel}:${r.ok ? "ok" : "fail"}`).join(", ");
+  document.getElementById("stats-line").textContent = `测试事件 ${result.event} → ${summary || "无匹配通道"}`;
+  loadHealth();
 };
 load().catch(err => { document.getElementById("health-badge").textContent = "加载失败"; console.error(err); });
 </script>

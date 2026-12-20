@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 import socketserver
 import time
 import urllib.error
@@ -65,6 +66,104 @@ def probe(url: str, timeout: float = 3.0) -> dict:
         return {"url": url, "ok": True, "status": exc.code, "ms": int((time.time() - started) * 1000)}
     except Exception as exc:  # noqa: BLE001
         return {"url": url, "ok": False, "status": 0, "error": type(exc).__name__, "ms": int((time.time() - started) * 1000)}
+
+
+def _read_audit_records(state, max_lines: int = 2000) -> list[dict]:
+    records: list[dict] = []
+    try:
+        for line in state.audit_path.read_text(encoding="utf-8", errors="replace").splitlines()[-max_lines:]:
+            try:
+                item = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(item, dict):
+                records.append(item)
+    except OSError:
+        pass
+    return records
+
+
+def collect_stats(state) -> dict:
+    records = _read_audit_records(state)
+    webhooks = 0
+    rejected = 0
+    by_severity: dict[str, int] = {}
+    deliveries: dict[str, dict] = {}
+    totals = {"ok": 0, "fail": 0, "skipped": 0}
+    last_event = ""
+    for record in records:
+        kind = record.get("kind")
+        if kind == "webhook":
+            if record.get("event") == "rejected":
+                rejected += 1
+                continue
+            webhooks += 1
+            severity = str(record.get("severity") or "medium")
+            by_severity[severity] = by_severity.get(severity, 0) + 1
+            last_event = str(record.get("ts") or last_event)
+        elif kind == "delivery":
+            for item in record.get("results") or []:
+                if not isinstance(item, dict):
+                    continue
+                channel = str(item.get("channel") or "unknown")
+                stat = deliveries.setdefault(channel, {"ok": 0, "fail": 0, "skipped": 0})
+                if item.get("skipped"):
+                    stat["skipped"] += 1
+                    totals["skipped"] += 1
+                elif item.get("ok"):
+                    stat["ok"] += 1
+                    totals["ok"] += 1
+                else:
+                    stat["fail"] += 1
+                    totals["fail"] += 1
+    return {
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "webhooks": webhooks,
+        "rejected": rejected,
+        "by_severity": by_severity,
+        "deliveries": deliveries,
+        "totals": totals,
+        "last_event": last_event,
+    }
+
+
+def _probe_channel(channel: dict) -> dict:
+    ctype = str(channel.get("type") or "").lower()
+    label = str(channel.get("name") or ctype or "channel")
+    started = time.time()
+    if ctype == "smtp":
+        host = str(channel.get("host") or "")
+        port = int(channel.get("port") or 587)
+        if not host:
+            return {"name": label, "type": ctype, "ok": False, "error": "missing host", "ms": 0}
+        try:
+            with socket.create_connection((host, port), timeout=3.0):
+                pass
+            return {"name": label, "type": ctype, "ok": True, "ms": int((time.time() - started) * 1000)}
+        except OSError as exc:
+            return {"name": label, "type": ctype, "ok": False, "error": type(exc).__name__, "ms": int((time.time() - started) * 1000)}
+    url = str(channel.get("url") or "").strip()
+    if ctype in ("gotify", "ntfy", "webhook") and url:
+        result = probe(url, timeout=3.0)
+        row = {"name": label, "type": ctype, "ok": bool(result.get("ok")), "status": result.get("status", 0), "ms": result.get("ms", 0)}
+        if result.get("error"):
+            row["error"] = result["error"]
+        return row
+    return {
+        "name": label, "type": ctype or "unknown", "ok": False,
+        "error": "missing url" if ctype in ("gotify", "ntfy", "webhook") else "unknown type", "ms": 0,
+    }
+
+
+def probe_channels(config: dict) -> dict:
+    channels = [c for c in (config.get("channels") or []) if isinstance(c, dict)]
+    rows = [_probe_channel(channel) for channel in channels]
+    reachable = sum(1 for row in rows if row.get("ok"))
+    return {
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "channels": rows,
+        "summary": {"total": len(rows), "reachable": reachable},
+    }
 
 
 def make_handler(state: GatewayState, auth_disabled: bool):
@@ -138,6 +237,15 @@ def make_handler(state: GatewayState, auth_disabled: bool):
                 self._send(200, config)
             elif path.endswith("/api/status"):
                 self._send(200, probe(state.adapter.health_url(config.get("upstream") or "")))
+            elif path.endswith("/api/stats"):
+                self._send(200, collect_stats(state))
+            elif path.endswith("/api/channels"):
+                result = probe_channels(config)
+                state.record({
+                    "ts": result["generated_at"], "kind": "channels_probe",
+                    "reachable": result["summary"]["reachable"], "total": result["summary"]["total"],
+                })
+                self._send(200, result)
             else:
                 self._send(404, {"error": "not found"})
             self._audit(200)
@@ -199,6 +307,37 @@ def make_handler(state: GatewayState, auth_disabled: bool):
                 config.update({k: payload[k] for k in ("upstream", "channels", "routes", "webhook_token", "quiet_hours") if k in payload})
                 state.save_config(config)
                 self._send(200, {"ok": True, "config": config})
+            elif path.endswith("/api/test"):
+                try:
+                    payload = json.loads(raw or b"{}")
+                except ValueError:
+                    payload = {}
+                if not isinstance(payload, dict):
+                    payload = {}
+                source = str(payload.get("source") or "test").strip().lower() or "test"
+                event_payload = {
+                    "source": source,
+                    "event": str(payload.get("event") or "test"),
+                    "severity": str(payload.get("severity") or "low"),
+                    "title": str(payload.get("title") or f"Notify Hub test {time.strftime('%H:%M:%S')}"),
+                    "body": str(payload.get("body") or "Channel connectivity test"),
+                    "project": "notify-hub",
+                }
+                event = state.adapter.parse_event(event_payload)
+                forward = getattr(state.adapter, "forward", None)
+                forwarded = None
+                if callable(forward):
+                    try:
+                        forwarded = forward(state, event, event_payload)
+                    except Exception as exc:  # noqa: BLE001
+                        forwarded = [{"channel": "internal", "ok": False, "error": type(exc).__name__}]
+                state.record({
+                    "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "kind": "test",
+                    "event": event.get("event", "test"),
+                    "summary": ", ".join(f"{r.get('channel')}={'ok' if r.get('ok') else 'fail'}" for r in (forwarded or [])),
+                    "results": forwarded,
+                })
+                self._send(200, {"ok": True, "event": event.get("event", "test"), "forwarded": forwarded})
             else:
                 self._send(404, {"error": "not found"})
             self._audit(200)
