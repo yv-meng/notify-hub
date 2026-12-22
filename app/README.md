@@ -26,3 +26,5 @@ python3 tos-apps/gateway-kit/generate.py --app=notify-hub
 | `/usr/local/notify-hub/data` | 配置与审计日志 |
 | User `notify-hub` | 隔离运行 |
 | Shared Folder: None | 不使用共享文件夹 |
+
+Privacy Policy: https://github.com/yv-meng/tos-privacy
